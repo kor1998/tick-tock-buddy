@@ -2,7 +2,7 @@
 
 A morning and bedtime checklist for a parent and child to do together. Tap a step when it is done, hear a spoken cheer, and start fresh the next day.
 
-Built with React and Vite. No backend, no API keys at runtime: it is a static site, so it deploys anywhere (GitHub Pages workflow included). The voice is made with ElevenLabs ahead of time (see "Change the voice").
+Built with React and Vite. No backend, no API keys at runtime: it is a static site, so it deploys anywhere. The live version runs on Vercel: https://tick-tock-buddy.vercel.app/ The voice is made with ElevenLabs ahead of time (see "Change the voice").
 
 ![Routine Buddy on a phone: morning checklist with one step done](docs/screenshot.png)
 
@@ -32,7 +32,7 @@ npm test         # unit tests for the state logic: daily reset, corrupt data, sa
 npm run build
 ```
 
-CI runs lint, tests and build on every push, and deploys `main` to GitHub Pages. One-time setup in the repo: Settings, Pages, Source: GitHub Actions.
+CI runs lint, tests and build on every push. Vercel deploys `main` automatically.
 
 ## Change the voice
 
