@@ -4,6 +4,8 @@ A morning and bedtime checklist for a parent and child to do together. Tap a ste
 
 Built with React and Vite. No backend, no API keys at runtime: it is a static site, so it deploys anywhere. The live version runs on Vercel: https://tick-tock-buddy.vercel.app/ The voice is made with ElevenLabs ahead of time (see "Change the voice").
 
+**Build walkthrough (screen recording, captions only):** [docs/build-walkthrough.webm](docs/build-walkthrough.webm)
+
 ![Routine Buddy on a phone: morning checklist with one step done](docs/screenshot.png)
 
 ## What is in v1
