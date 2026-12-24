@@ -3,10 +3,38 @@ import { load, save, progress } from './routines'
 
 const LABEL = { morning: 'Morning', bedtime: 'Bedtime' }
 
-function say(text) {
+// Cheers are pre-recorded ElevenLabs clips (made by scripts/make-voice.mjs), so no API key ships with the site.
+// If a clip is missing or cannot play, fall back to the browser voice.
+const CLIPS = import.meta.glob('./voice/*.mp3', { eager: true, query: '?url', import: 'default' })
+const clipUrl = (name) => CLIPS[`./voice/${name}.mp3`]
+const NICE = ['nice-work-1', 'nice-work-2', 'nice-work-3'].filter(clipUrl)
+const SPOKEN = { nice: 'Nice work!', done: 'All done. Great job!' }
+
+let player = null
+let lastNice = -1
+
+function speakFallback(text) {
   if (!('speechSynthesis' in window)) return
   speechSynthesis.cancel()
   speechSynthesis.speak(new SpeechSynthesisUtterance(text))
+}
+
+function cheer(finished) {
+  const text = finished ? SPOKEN.done : SPOKEN.nice
+  let name = 'all-done'
+  if (!finished && NICE.length) {
+    // Vary the cheer, never repeating the same one twice in a row.
+    let i = Math.floor(Math.random() * NICE.length)
+    if (NICE.length > 1 && i === lastNice) i = (i + 1) % NICE.length
+    lastNice = i
+    name = NICE[i]
+  }
+  const url = clipUrl(name)
+  if (!url || typeof Audio === 'undefined') return speakFallback(text)
+  player?.pause()
+  if ('speechSynthesis' in window) speechSynthesis.cancel()
+  player = new Audio(url)
+  player.play().catch(() => speakFallback(text))
 }
 
 export default function App() {
@@ -47,7 +75,7 @@ export default function App() {
   function toggle(i) {
     const next = steps.map((s, j) => (j === i ? { ...s, done: !s.done } : s))
     setSteps(next)
-    if (state.sound && !steps[i].done) say(next.every((s) => s.done) ? 'All done. Great job!' : 'Nice work!')
+    if (state.sound && !steps[i].done) cheer(next.every((s) => s.done))
   }
 
   function add(e) {
@@ -121,7 +149,7 @@ export default function App() {
           <ul>
             <li>Morning and bedtime checklists you can edit.</li>
             <li>Saved on this device, and ticks reset automatically each new day.</li>
-            <li>Spoken cheers using the browser voice, with an off switch.</li>
+            <li>Spoken cheers in an ElevenLabs voice, with an off switch.</li>
             <li>Keyboard and screen reader support, and a layout that works on a phone.</li>
           </ul>
           <h2>What I left out to ship</h2>
