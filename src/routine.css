@@ -13,10 +13,15 @@
 
 .progress { height: 12px; background: var(--line); border-radius: 999px; overflow: hidden; }
 .progress span { display: block; height: 100%; background: #3bb88a; border-radius: 999px; transition: width 0.3s ease; }
-.progress__text { margin: 8px 0 18px; font-weight: 600; }
+.progress__text { margin: 8px 0 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 8px; z-index: 50; }
+.skip:focus { left: 8px; }
+.undo { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 14px; font-size: 0.95rem; color: var(--ink-2); }
+.undo__btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: transparent; color: var(--blue); font: 700 0.95rem var(--body); cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--line); }
+.undo__btn:hover { background: var(--blue-wash); }
 .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .steps li { display: flex; gap: 8px; }
-.step { flex: 1; display: flex; align-items: center; gap: 14px; text-align: left; min-height: 56px; padding: 0 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); font: 600 1.05rem var(--body); color: var(--ink); cursor: pointer; }
+.step { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; gap: 14px; text-align: left; min-height: 56px; padding: 0 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); font: 600 1.05rem var(--body); color: var(--ink); cursor: pointer; }
 .step:hover { border-color: var(--blue); }
 .step__box { width: 26px; height: 26px; border-radius: 8px; border: 2px solid #b8bfd1; display: grid; place-items: center; font-weight: 800; color: #fff; flex: none; }
 .step.is-done { background: #eaf8f2; border-color: #3bb88a; color: var(--mint-ink); }

@@ -12,7 +12,13 @@ function say(text) {
 export default function App() {
   const [state, setState] = useState(() => load(localStorage))
   const [draft, setDraft] = useState('')
+  const [undo, setUndo] = useState(null)
   useEffect(() => save(localStorage, state), [state])
+  useEffect(() => {
+    if (!undo) return
+    const timer = setTimeout(() => setUndo(null), 8000)
+    return () => clearTimeout(timer)
+  }, [undo])
 
   // Re-check the date when the tab becomes visible again, so a checklist left open overnight resets.
   useEffect(() => {
@@ -26,6 +32,17 @@ export default function App() {
   const all = total > 0 && done === total
 
   const setSteps = (next) => setState({ ...state, routines: { ...state.routines, [state.active]: next } })
+
+  // Destructive changes are reversible for a few seconds instead of asking for confirmation.
+  function change(next, message) {
+    setUndo({ message, routine: state.active, steps })
+    setSteps(next)
+  }
+
+  function restore() {
+    setState({ ...state, routines: { ...state.routines, [undo.routine]: undo.steps } })
+    setUndo(null)
+  }
 
   function toggle(i) {
     const next = steps.map((s, j) => (j === i ? { ...s, done: !s.done } : s))
@@ -43,15 +60,16 @@ export default function App() {
 
   return (
     <>
+      <a className="skip" href="#main">Skip to content</a>
       <header className="top">
         <span className="brand"><span className="brand__dot" aria-hidden="true" />Routine Buddy</span>
         <label className="sound">
-          <input type="checkbox" checked={state.sound} onChange={(e) => setState({ ...state, sound: e.target.checked })} />
+          <input type="checkbox" name="sound" checked={state.sound} onChange={(e) => setState({ ...state, sound: e.target.checked })} />
           Cheer out loud
         </label>
       </header>
 
-      <main className="shell">
+      <main id="main" className="shell">
         <h1>{state.active === 'morning' ? 'This morning' : 'Tonight'}</h1>
         <p className="lede">Do the steps together. Tap one when it is done. Everything starts fresh each day.</p>
 
@@ -76,17 +94,26 @@ export default function App() {
                 <span className="step__box" aria-hidden="true">{s.done ? '✓' : ''}</span>
                 {s.t}
               </button>
-              <button className="icon-btn" aria-label={`Remove ${s.t}`} onClick={() => setSteps(steps.filter((_, j) => j !== i))}>×</button>
+              <button className="icon-btn" aria-label={`Remove ${s.t}`} onClick={() => change(steps.filter((_, j) => j !== i), `Removed “${s.t}”.`)}>×</button>
             </li>
           ))}
         </ul>
 
         <form className="composer" onSubmit={add}>
           <label className="sr" htmlFor="draft">New step</label>
-          <input id="draft" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a step" autoComplete="off" maxLength={60} />
+          <input id="draft" name="step" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a step…" autoComplete="off" maxLength={60} enterKeyHint="done" />
           <button className="btn" disabled={!draft.trim()}>Add step</button>
-          <button type="button" className="btn btn--ghost" onClick={() => setSteps(steps.map((s) => ({ ...s, done: false })))}>Start over</button>
+          <button type="button" className="btn btn--ghost" disabled={done === 0} onClick={() => change(steps.map((s) => ({ ...s, done: false })), 'Cleared all ticks.')}>Start over</button>
         </form>
+
+        <div className="undo" role="status" aria-live="polite">
+          {undo && (
+            <>
+              <span>{undo.message}</span>
+              <button type="button" className="undo__btn" onClick={restore}>Undo</button>
+            </>
+          )}
+        </div>
 
         <details className="about">
           <summary>About this build</summary>
