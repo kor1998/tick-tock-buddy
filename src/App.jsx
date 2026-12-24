@@ -1,0 +1,113 @@
+import { useEffect, useState } from 'react'
+import { load, save, progress } from './routines'
+
+const LABEL = { morning: 'Morning', bedtime: 'Bedtime' }
+
+function say(text) {
+  if (!('speechSynthesis' in window)) return
+  speechSynthesis.cancel()
+  speechSynthesis.speak(new SpeechSynthesisUtterance(text))
+}
+
+export default function App() {
+  const [state, setState] = useState(() => load(localStorage))
+  const [draft, setDraft] = useState('')
+  useEffect(() => save(localStorage, state), [state])
+
+  // Re-check the date when the tab becomes visible again, so a checklist left open overnight resets.
+  useEffect(() => {
+    const onVisible = () => document.visibilityState === 'visible' && setState(load(localStorage))
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [])
+
+  const steps = state.routines[state.active]
+  const { done, total } = progress(steps)
+  const all = total > 0 && done === total
+
+  const setSteps = (next) => setState({ ...state, routines: { ...state.routines, [state.active]: next } })
+
+  function toggle(i) {
+    const next = steps.map((s, j) => (j === i ? { ...s, done: !s.done } : s))
+    setSteps(next)
+    if (state.sound && !steps[i].done) say(next.every((s) => s.done) ? 'All done. Great job!' : 'Nice work!')
+  }
+
+  function add(e) {
+    e.preventDefault()
+    const t = draft.trim()
+    if (!t) return
+    setSteps([...steps, { t, done: false }])
+    setDraft('')
+  }
+
+  return (
+    <>
+      <header className="top">
+        <span className="brand"><span className="brand__dot" aria-hidden="true" />Routine Buddy</span>
+        <label className="sound">
+          <input type="checkbox" checked={state.sound} onChange={(e) => setState({ ...state, sound: e.target.checked })} />
+          Cheer out loud
+        </label>
+      </header>
+
+      <main className="shell">
+        <h1>{state.active === 'morning' ? 'This morning' : 'Tonight'}</h1>
+        <p className="lede">Do the steps together. Tap one when it is done. Everything starts fresh each day.</p>
+
+        <div className="seg" role="radiogroup" aria-label="Routine">
+          {Object.keys(LABEL).map((k) => (
+            <button key={k} role="radio" aria-checked={state.active === k} className={state.active === k ? 'on' : ''} onClick={() => setState({ ...state, active: k })}>
+              {LABEL[k]}
+            </button>
+          ))}
+        </div>
+
+        <div className="progress" role="progressbar" aria-label="Routine progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+          <span style={{ width: total ? `${(done / total) * 100}%` : 0 }} />
+        </div>
+        <p className="progress__text" aria-live="polite">{all ? 'All done. Great job!' : `${done} of ${total} done`}</p>
+
+        {total === 0 && <p className="muted">No steps yet. Add the first one below.</p>}
+        <ul className="steps">
+          {steps.map((s, i) => (
+            <li key={`${s.t}-${i}`}>
+              <button role="checkbox" aria-checked={s.done} className={s.done ? 'step is-done' : 'step'} onClick={() => toggle(i)}>
+                <span className="step__box" aria-hidden="true">{s.done ? '✓' : ''}</span>
+                {s.t}
+              </button>
+              <button className="icon-btn" aria-label={`Remove ${s.t}`} onClick={() => setSteps(steps.filter((_, j) => j !== i))}>×</button>
+            </li>
+          ))}
+        </ul>
+
+        <form className="composer" onSubmit={add}>
+          <label className="sr" htmlFor="draft">New step</label>
+          <input id="draft" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a step" autoComplete="off" maxLength={60} />
+          <button className="btn" disabled={!draft.trim()}>Add step</button>
+          <button type="button" className="btn btn--ghost" onClick={() => setSteps(steps.map((s) => ({ ...s, done: false })))}>Start over</button>
+        </form>
+
+        <details className="about">
+          <summary>About this build</summary>
+          <h2>What is in v1</h2>
+          <ul>
+            <li>Morning and bedtime checklists you can edit.</li>
+            <li>Saved on this device, and ticks reset automatically each new day.</li>
+            <li>Spoken cheers using the browser voice, with an off switch.</li>
+            <li>Keyboard and screen reader support, and a layout that works on a phone.</li>
+          </ul>
+          <h2>What I left out to ship</h2>
+          <ul>
+            <li>Accounts and sync across devices. Data stays in this browser.</li>
+            <li>More than one child, or a different routine for each weekday.</li>
+            <li>Reminders and notifications.</li>
+            <li>Rewards, streaks and photos.</li>
+            <li>Usage analytics.</li>
+          </ul>
+          <p className="muted">Built with Claude Code (AI-assisted). Not an official TinyPal product.</p>
+        </details>
+      </main>
+    </>
+  )
+}

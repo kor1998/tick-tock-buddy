@@ -1,0 +1,16 @@
+:root {
+  --ink: #1b2236; --ink-2: #4a5470; --paper: #f4f6fb; --surface: #fff; --line: #dfe4f0;
+  --blue: #3a44c8; --blue-dark: #2a32a0; --blue-wash: #e8eaff; --apricot: #ffb88a;
+  --mint-ink: #14573f; --danger: #a3221b; --danger-wash: #fdecea;
+  --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--body); }
+h1, h2 { font-family: var(--display); margin: 0; line-height: 1.15; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 800; }
+h2 { font-size: 1rem; font-weight: 700; margin: 16px 0 6px; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
